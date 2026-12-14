@@ -1,107 +1,50 @@
-<div align="center">
+# Lead Radar
 
-<br/>
+A local tool that finds newly opened cafés and restaurants in an area you draw on a map. I built it to find potential customers for [Aries Menu](https://ariesmenu.com.tr), a QR menu product I run.
 
-# 🛰️ Lead Radar Pro
+![Map and results](https://i.imgur.com/2Q27SlG.png)
 
-**Google Maps Keşfi · Yapay Zeka Zenginleştirme · Canlı Dashboard — Hepsi Tek Panelde**
+## How it works
 
-<br/>
+1. **Pick an area.** Draw a circle or polygon on a Leaflet map and choose categories such as café or patisserie.
+2. **Collect.** The app runs the open source [google-maps-scraper](https://github.com/gosom/google-maps-scraper) locally for that area.
+3. **Score.** Each place gets a 0–10 *freshness* score: few reviews, a high rating with few reviews, and words like "yeni" or "grand opening" push it up. Places with 100+ reviews go down. The goal is to spot businesses that opened recently.
+4. **Add notes (optional).** If you add an OpenRouter key, an LLM reads each record and returns a short note, a lead quality score and a suggested next step as JSON. Without a key, simple rules fill these fields.
+5. **Review.** Results appear in a table in the dashboard, along with the status of each step.
 
-<table>
-  <tr>
-    <td width="50%" valign="top"><img src="https://i.imgur.com/2Q27SlG.png" alt="Önizleme 1" width="100%" /></td>
-    <td width="50%" valign="top"><img src="https://i.imgur.com/kebrAYl.png" alt="Önizleme 2" width="100%" /></td>
-  </tr>
-</table>
+## Data and limits
 
-</div>
+- Everything is stored locally in `data/` as JSON. Nothing is uploaded except the records sent to OpenRouter when AI notes are on.
+- It collects public business listing fields you choose in the dashboard, such as name, category, address, phone, website, Instagram, rating, review count and opening hours.
+- Google Maps terms restrict automated collection, so this is a personal research tool. Use it at a small scale and don't share or sell the data.
+- The freshness score is a heuristic, not a verified opening date.
+- The LLM can be wrong. Treat its quality score as a hint.
 
----
+## Stack
 
-## ❓ Ne bu?
+Node.js 20 with no npm dependencies · plain HTML, CSS and JS · Leaflet · OpenRouter (OpenAI-compatible API)
 
-**Lead Radar Pro**, yerel işletmeleri (cafe, restoran, tatlıcı vb.) hedefleyen ve Google Maps üzerinden lokal taramalar yapan gelişmiş bir lead (müşteri adayı) keşif motorudur.  
-Bulunan kayıtları yapay zeka (OpenRouter) ile zenginleştirerek yenilik skorları atar, platform üyeliklerini analiz eder ve tüm bu süreçleri premium karanlık tema arayüzünde (dashboard) canlı olarak takip etmenizi sağlar.
+## Run locally
 
----
-
-## ✨ Öne Çıkan Özellikler
-
-- 📍 **Harita Bölge Seçimi** — Haritada daire veya poligon çizerek tarama alanını görsel olarak belirleme (Leaflet entegrasyonu)
-- ⚙️ **Lokal Maps Scraper** — Harici API maliyetleri olmadan çalışan güçlü Go tabanlı tarayıcı (`google-maps-scraper.exe`)
-- 🤖 **AI Zenginleştirme (OpenRouter)** — OpenRouter modelleri (Gemini, DeepSeek, Llama vb.) ile işletmeleri analiz edip kalite skorlaması (0-10), yapay zeka notu ve bir sonraki aksiyon önerisi üretme
-- 🛠️ **Özelleştirilebilir AI & Model Ayarları** — Panel üzerindeki ayarlar kısmından OpenRouter API Key, Base URL ve kullanılacak modelleri canlı olarak değiştirebilme
-- 📋 **Dinamik Veri Alanları (Fields)** — Haritadan çekilecek ve panelde listelenecek kolonları (telefon, web sitesi, puan, yorum vb.) dinamik olarak belirleme
-- 📊 **Canlı Pipeline Takibi** — Arama motorunun ve yapay zeka agent'larının (geo-router, lead-cleaner, enricher) anlık çalışma durumunu ağ şemasında izleme
-
----
-
-## 💻 Kullanılan Teknolojiler
-
-```
-Node.js (Backend) · Vanilla Javascript (Frontend) · Vanilla CSS (Glassmorphism & animations)
-Leaflet (Interactive Maps) · Lucide Icons · OpenRouter API
-```
-
----
-
-## 🚀 Kurulum ve Çalıştırma
-
-**Gereksinimler:** Node.js 20+, Windows İşletim Sistemi (Lokal scraper `.exe` dosyası için).
-
-1. Bağımlılıklar (Herhangi bir paket yüklemesi gerekmez, proje tamamen Node'un yerleşik API'leriyle çalışır)
+Requirements: Node.js 20+ and the `google-maps-scraper` binary in `tools/` (on Windows, `tools/google-maps-scraper.exe`).
 
 ```bash
-# Projeyi kurmak için direkt dizine girin
-cd lead-radar-pro
-```
-
-2. Ortam Değişkenleri — Projeyi çalıştırmadan önce `lead-radar-pro` klasörü içinde `.env` dosyası oluşturun ve OpenRouter API anahtarınızı girin:
-
-```env
-PORT=3030
-OPENAI_COMPAT_BASE_URL=https://openrouter.ai/api/v1
-OPENAI_COMPAT_API_KEY=your_openrouter_api_key_here
-MODEL_CLASSIFIER=google/gemini-2.5-flash:free
-MODEL_ENRICHER=google/gemini-2.5-flash:free
-```
-
-*Not: Paneldeki "Ayarlar" sekmesinden bu değerleri istediğiniz zaman canlı olarak da değiştirebilirsiniz.*
-
-3. Sunucuyu Başlatma
-
-Ana dizinde (veya `lead-radar-pro` dizini içinde) şu komutu çalıştırarak sunucuyu başlatın:
-
-```bash
+cp lead-radar-pro/.env.example lead-radar-pro/.env
 npm start
 ```
 
-Tarayıcınızdan panel arayüzüne erişin: [`http://localhost:3030`](http://localhost:3030)
+Then open [localhost:3030](http://localhost:3030). Model and API settings can also be changed in the dashboard.
 
----
-
-## 📂 Proje Yapısı
+## Project structure
 
 ```
 lead-radar-pro/
-├── src/                 # Sunucu mantığı
-│   ├── server.mjs       # Sunucu API uçları ve yönlendirmeleri
-│   ├── orchestrator.mjs # İş akışı yönetimi (tarama, zenginleştirme, lokal kayıt)
-│   ├── store.mjs        # Lokal JSON veritabanı okuma/yazma (research-db, main-active)
-│   ├── scraper.mjs      # Google Maps tarama scriptlerini tetikleyen kod
-│   ├── enricher.mjs     # OpenRouter yapay zeka sorgularını atan zenginleştirici
-│   └── fields.mjs       # Veri alanları katalog yönetimi
-├── public/              # Dashboard Arayüzü (Frontend)
-│   ├── index.html       # Ana arayüz tasarımı
-│   ├── app.js           # Harita, veri çekme ve dinamik tablo listeleme kodları
-│   └── styles.css       # Premium karanlık tema & cam efekti (CSS)
-├── data/                # Lokal veritabanı (.json dosyaları, Gitignore ile korunur)
-└── tools/               # Lokal Maps Scraper dosyaları (Gitignore ile korunur)
+├── src/
+│   ├── server.mjs        API and static files
+│   ├── orchestrator.mjs  runs collect → score → notes
+│   ├── scraper.mjs       calls the scraper binary
+│   ├── scoring.mjs       freshness score
+│   ├── enricher.mjs      LLM notes
+│   └── store.mjs         local JSON storage
+└── public/               dashboard
 ```
-
----
-
-## 📞 İletişim
-
-Herhangi bir sorunuz, öneriniz veya projenin kurulumu/kullanımı hakkında yardıma ihtiyacınız olursa benimle [Instagram üzerinden](https://instagram.com/cinarxkn) iletişime geçebilirsiniz. 💬✨
